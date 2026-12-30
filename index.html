@@ -2,9 +2,8 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Revisa</title>
+<meta name="claude:search" content="Revisa: organizador de estudos com cronômetro Pomodoro, fila de revisão, caderno de questões, calendário e cálculo de CR e CRP.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M46 32a14 14 0 1 1-5-10.7' fill='none' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M43 12v12H31' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<meta name="claude:search" content="App de estudos em português com cronômetro Pomodoro, flashcards, caderno de questões com tutor, calendário e cálculo de CR e CRP.">
-<meta name="claude:search" content="Protótipo de organizador de estudos com fila de revisão, cronômetro Pomodoro, flashcards, matérias, CR e caderno de erros.">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -88,7 +87,7 @@ const exemplo={tela:'Hoje',modo:'',xp:120,minutos:{ES:95,EA:40},
 materias:[{id:'EA',nome:'Análise de sinais (exemplo)',cr:4,nota:7.5},{id:'ES',nome:'Sistemas digitais (exemplo)',cr:4,nota:8.2}],
 conceitos:[{n:'Transformada de Laplace',m:'EA',d:.5,dias:9,erro:.6,prova:6},{n:'Máquinas de estados',m:'ES',d:0,dias:4,erro:.5,prova:12},{n:'Código de Hamming',m:'ES',d:1,dias:2,erro:.25,prova:30}],
 cards:[{f:'Qual é a transformada de Laplace de $e^{-at}$?',v:'$\\dfrac{1}{s+a}$, para $s>-a$'}],questoes:[]};
-let d=JSON.parse(JSON.stringify(exemplo)),virado=false,fim=0,dur=0,temLocal=false,pronto=false,doc=null,sinc='Salvando só neste aparelho.';
+let d=JSON.parse(JSON.stringify(exemplo)),fim=0,dur=0,temLocal=false,pronto=false,doc=null,sinc='Salvando só neste aparelho.';
 try{const x=JSON.parse(localStorage.getItem(CHAVE));if(x){d=x;temLocal=true}}catch(x){}
 d.tela='Início';
 const nucleo=()=>JSON.stringify({...d,tela:0,em:0,sync:0});
@@ -166,9 +165,8 @@ async function conectar(){
     },()=>{sinc='Sincronização indisponível.';});
   });
 }
-const devidos=()=>d.cards.filter(x=>!x.vence||x.vence<=Date.now()).length;
-function inicio(){completar();const hojeK=chaveDia(new Date()),ini=segunda(hojeK),sem=soma(d.sessoes.filter(s=>s.dia>=ini&&s.dia<=mais(ini,6))),n=devidos(),top=[...d.conceitos].sort((a,b)=>total(b)-total(a))[0],ex=d.materias.some(m=>m.nome.includes('(exemplo)')),md=Math.round((d.metaDia||2)*60),hj=soma(d.sessoes.filter(s=>s.dia===hojeK));
-const passo=!d.materias.length?['Matérias','Cadastre as matérias do semestre']:devidasQ().length?['Hoje',`Refaça ${devidasQ().length} questão(ões)`]:n?['Hoje',`Revise ${n} flashcard(s)`]:top?['Estudar',`Estude ${esc(top.n)} (${esc(top.m)})`]:['Matérias','Cadastre um conceito'];
+function inicio(){completar();const hojeK=chaveDia(new Date()),ini=segunda(hojeK),sem=soma(d.sessoes.filter(s=>s.dia>=ini&&s.dia<=mais(ini,6))),top=[...d.conceitos].sort((a,b)=>total(b)-total(a))[0],ex=d.materias.some(m=>m.nome.includes('(exemplo)')),md=Math.round((d.metaDia||2)*60),hj=soma(d.sessoes.filter(s=>s.dia===hojeK));
+const passo=!d.materias.length?['Matérias','Cadastre as matérias do semestre']:devidasQ().length?['Hoje',`Refaça ${devidasQ().length} questão(ões)`]:top?['Estudar',`Estude ${esc(top.n)} (${esc(top.m)})`]:['Matérias','Cadastre um conceito'];
 return `<p><small>${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</small></p>
 <div class="c"><small>Próximo passo</small><h2 style="margin:4px 0 12px">${passo[1]}</h2><button class="on" data-a="ir" data-v="${passo[0]}">Começar</button></div>
 <div class="c"><b>Hoje: ${horas(hj)} de ${horas(md)}</b><div class="bar"><i style="width:${Math.min(100,hj/md*100)}%;background:var(--a)"></i></div><small>${hj>=md?'Meta do dia cumprida.':'Faltam '+horas(md-hj)+'.'}</small><details><summary><small>Mudar meta diária</small></summary><input id="metad" type="number" min="0.25" step="0.25" value="${md/60}" aria-label="Meta diária em horas"><button data-a="metaDia">Salvar meta</button></details></div>
@@ -182,25 +180,21 @@ function partes(c){const dias=c.ult?(Date.now()-c.ult)/864e5:c.dias,u=.4*Math.ex
 const total=c=>partes(c).reduce((a,b)=>a+b,0);
 const opcoes=()=>d.conceitos.map((c,i)=>`<option value="${i}">${c.m}: ${esc(c.n)}</option>`).join('');
 const niveis={0:'novo',0.5:'aprendendo',1:'dominado'};
-let tentativa='';
 const acao={0:'estude um exemplo resolvido e depois refaça sem olhar',0.5:'resolva um problema sem consulta e confira em seguida',1:'resolva um problema misturado com outros assuntos, com tempo marcado'};
 function intercalar(lista){const saida=[],resto=[...lista];let anterior='';while(resto.length){let i=resto.findIndex(x=>x.c.m!==anterior);if(i<0)i=0;const[x]=resto.splice(i,1);anterior=x.c.m;saida.push(x)}return saida}
 const telas={
 Início(){return inicio()},
-Hoje(){const fila=d.conceitos.map((c,i)=>({c,i})).filter(x=>(!x.c.vence||x.c.vence<=Date.now()||diasProva(x.c)<=7)&&(!x.c.ult||new Date(x.c.ult).toDateString()!==new Date().toDateString())).sort((a,b)=>total(b.c)-total(a.c));const k=d.cards.find(x=>!x.vence||x.vence<=Date.now());
+Hoje(){const fila=d.conceitos.map((c,i)=>({c,i})).filter(x=>(!x.c.vence||x.c.vence<=Date.now()||diasProva(x.c)<=7)&&(!x.c.ult||new Date(x.c.ult).toDateString()!==new Date().toDateString())).sort((a,b)=>total(b.c)-total(a.c));
 return `${refazer()}<h2>Praticar exercícios (matérias intercaladas)</h2>${intercalar(fila.slice(0,5)).map(({c,i})=>{const p=partes(c);return `<div class="c"><b>${esc(c.n)}</b> <small>${c.m}${diasProva(c)<900?', prova em '+diasProva(c)+' dias':''}</small><br><small>Como praticar: ${acao[c.d]}</small><div class="bar">${['--u','--e','--a'].map((v,j)=>`<i style="width:${p[j]*100}%;background:var(${v})"></i>`).join('')}</div><div class="r">${['Certo','Parcial','Errado'].map(r=>`<button data-a="praticar" data-v="${i},${r}">${r}</button>`).join('')}</div></div>`}).join('')||'<p>Fila concluída por hoje.</p>'}
-<small>Cores da barra: <span style="color:var(--u)">prova próxima</span>, <span style="color:var(--e)">erros</span>, <span style="color:var(--a)">tempo sem treino</span>.</small>
-<h2>Flashcards</h2>${k?`<div class="c"><p>${tex(k.f)}</p>${virado?`<p><small>Sua resposta: ${esc(tentativa)||'(em branco)'}</small></p><div>${fmtResp(k.v)}</div><div class="r">${['Errei','Difícil','Bom','Fácil'].map(r=>`<button data-a="avaliar" data-v="${r}">${r}</button>`).join('')}</div>`:'<textarea id="tent" placeholder="Responda de memória antes de ver"></textarea><button data-a="virar">Conferir resposta</button>'}</div>`:'<p>Nenhum card pendente.</p>'}`},
-Estudar(){return `<select id="sel">${opcoes()}<option value="-1">Estudo livre (sem matéria)</option></select><input id="tags" placeholder="${d.conceitos.length?'Tags ou área (ex.: controle, lista 3)':'O que vai estudar? (ex.: inglês)'}"><div class="c"><div id="rel">00:00</div><div class="r"><button class="on" data-a="iniciar" data-v="25">Pomodoro 25/5</button><button data-a="iniciar" data-v="0">Cronômetro livre</button><button data-a="parar">Encerrar sessão</button></div><small id="st"></small><label class="r"><input type="checkbox" id="auto" style="width:auto;margin:0" ${d.auto?'checked':''}> Começar o próximo Pomodoro sozinho depois da pausa</label></div>
-<h2>Flashcard rápido</h2><textarea id="f" placeholder="Frente (use $...$ para LaTeX)"></textarea><textarea id="v" placeholder="Verso"></textarea><select id="fm">${opMaterias(d.conceitos[fim?alvo:0]?.m)}</select><button data-a="card">Criar flashcard</button> <small id="aviso"></small>`},
+<small>Cores da barra: <span style="color:var(--u)">prova próxima</span>, <span style="color:var(--e)">erros</span>, <span style="color:var(--a)">tempo sem treino</span>.</small>`},
+Estudar(){return `<select id="sel">${opcoes()}<option value="-1">Estudo livre (sem matéria)</option></select><input id="tags" placeholder="${d.conceitos.length?'Tags ou área (ex.: controle, lista 3)':'O que vai estudar? (ex.: inglês)'}"><div class="c"><div id="rel">00:00</div><div class="r"><button class="on" data-a="iniciar" data-v="25">Pomodoro 25/5</button><button data-a="iniciar" data-v="0">Cronômetro livre</button><button data-a="parar">Encerrar sessão</button></div><small id="st"></small><label class="r"><input type="checkbox" id="auto" style="width:auto;margin:0" ${d.auto?'checked':''}> Começar o próximo Pomodoro sozinho depois da pausa</label></div>`},
 Matérias(){const com=d.materias.filter(m=>m.nota!=null),cr=com.reduce((s,m)=>s+m.nota*m.cr,0)/(10*com.reduce((s,m)=>s+m.cr,0)||1);
 return `<details class="c"><summary><b>+ Adicionar matéria</b></summary><input id="mc" placeholder="Código (ex.: EA721)"><input id="mn" placeholder="Nome da matéria"><input id="mcr" type="number" min="1" placeholder="Créditos"><button class="on" data-a="materia">Adicionar</button> <small id="av"></small></details><p><small>Notas e CR ficam na aba Notas.</small></p>${d.materias.length?`<div class="c"><small>Semestre atual</small><input id="sa" value="${esc(d.semAtual||semestreDe(new Date()))}"><button data-a="paraHist">Enviar matérias para o histórico</button> <small id="avh"></small></div>`:''}${d.materias.map(m=>`<div class="c"><b>${esc(m.id)}</b> ${esc(m.nome)}<br><small>${m.cr} créditos, ${d.minutos[m.id]||0} min estudados</small><div class="r">${d.conceitos.map((c,i)=>c.m===m.id?`<button data-a="dominio" data-v="${i}">${esc(c.n)}: ${niveis[c.d]}</button>`:'').join('')}</div><div class="r"><small>${proximaProva(m.id)?'Próxima prova: '+dataBR(proximaProva(m.id).data):'Sem prova marcada (marque em Calendário)'}</small><button data-a="editarMat" data-v="${esc(m.id)}">${editMat===m.id?'Fechar edição':'Editar'}</button><button data-a="remover" data-v="${esc(m.id)}">${remover===m.id?'Confirmar remoção':'Remover'}</button></div>${editMat===m.id?formMat(m):''}</div>`).join('')}
 <h2>Novo conceito</h2><select id="mat">${d.materias.map(m=>`<option>${esc(m.id)}</option>`).join('')}</select><input id="nome" placeholder="Nome do conceito"><button data-a="conceito">Adicionar</button>`},
-Flashcards(){return flashcards()},
 Questões(){return `<select id="sel">${opcoes()}</select><textarea id="q" rows="4" placeholder="Enunciado da questão">${esc(rascunho)}</textarea>
 <select id="cat"><option>Conceitual</option><option>Cálculo/Sintaxe</option><option>Interpretação</option><option>Distração</option></select>
 <div class="r">${['Certo','Parcial','Errado'].map(r=>`<button data-a="questao" data-v="${r}">Salvar como ${r.toLowerCase()}</button>`).join('')}</div>
-<h2>Caderno de questões</h2>${[...d.questoes].reverse().map(q=>`<div class="c"><p>${tex(q.t)}</p>${q.ia?`<details><summary>Resposta do tutor</summary>${fmtResp(q.ia)}</details>`:''}<small>${esc(q.c)}, ${q.r.toLowerCase()}, ${q.cat}</small><br><button data-a="errocard" data-v="${d.questoes.indexOf(q)}">${q.card?'Flashcard criado':'Virar flashcard'}</button> <button data-a="apagarQ" data-v="${d.questoes.indexOf(q)}">${remover==='q'+d.questoes.indexOf(q)?'Confirmar exclusão':'Apagar'}</button></div>`).join('')||'<p>Nenhuma questão registrada.</p>'}`},
+<h2>Caderno de questões</h2>${[...d.questoes].reverse().map(q=>`<div class="c"><p>${tex(q.t)}</p>${q.ia?`<details><summary>Resposta do tutor</summary>${fmtResp(q.ia)}</details>`:''}<small>${esc(q.c)}, ${q.r.toLowerCase()}, ${q.cat}</small><br><button data-a="apagarQ" data-v="${d.questoes.indexOf(q)}">${remover==='q'+d.questoes.indexOf(q)?'Confirmar exclusão':'Apagar'}</button></div>`).join('')||'<p>Nenhuma questão registrada.</p>'}`},
 'Calendário'(){return progresso()},
 Notas(){return notas()}
 };
@@ -252,7 +246,7 @@ ${sems.length?`<div class="c"><b>CR por semestre</b>${sems.map(s=>{const v=crDe(
 ${dif.length?`<div class="c"><b>Onde teve mais dificuldade</b><br><small>${dif.map(h=>esc(h.cod)+': '+fmt(final(h),1)).join(', ')}</small></div>`:''}
 <details class="c"><summary><b>+ Adicionar disciplina ao histórico</b></summary>${campo('Semestre','id="ns"','2026S1','text')}${campo('Código','id="nc"','','text')}${campo('Créditos','id="nk"','')}<button class="on" data-a="disc">Adicionar</button></details>
 ${sems.map(s=>`<h2>${esc(s)}</h2><div class="c">${d.hist.map((h,i)=>h.sem!==s?'':`<div class="disc"><button data-a="abrir" data-v="${i}" aria-expanded="${aberta===i}">${esc(h.cod)}, ${h.cr} créditos: ${final(h)==null?'sem nota':fmt(final(h),1)}</button>${aberta===i?`<div class="det">${detalhe(h,i)}</div>`:''}</div>`).join('')}</div>`).join('')}`}
-const icones={'Início':'<path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/>',Hoje:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',Estudar:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>','Matérias':'<path d="M4 19V5a2 2 0 012-2h14v16H6a2 2 0 00-2 2zm0 0a2 2 0 002 2h14"/>','Questões':'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17h.01"/>',Flashcards:'<rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 012 2v10"/>','Calendário':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',Notas:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>'};
+const icones={'Início':'<path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/>',Hoje:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',Estudar:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>','Matérias':'<path d="M4 19V5a2 2 0 012-2h14v16H6a2 2 0 00-2 2zm0 0a2 2 0 002 2h14"/>','Questões':'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17h.01"/>','Calendário':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',Notas:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>'};
 function desenhar(){
 $('nav').innerHTML=Object.keys(telas).map(t=>`<button class="${d.tela===t?'on':''}" data-a="ir" data-v="${t}"><svg viewBox="0 0 24 24" aria-hidden="true">${icones[t]}</svg>${t}</button>`).join('');
 $('main').innerHTML=`<h1>${d.tela}</h1>`+telas[d.tela]()+'';
@@ -276,13 +270,9 @@ let alvo=0;
 const acoes={
 login(){const provider=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(provider);return true},
 logout(){auth.signOut();pronto=false;doc=null;sinc='Desconectado.';desenhar();return true},
-ir(v){editMat='';evEdit=null;d.tela=v;virado=false;editando=-1;remover=''},
+ir(v){editMat='';evEdit=null;d.tela=v;remover=''},
 praticar(v){const[i,r]=v.split(','),c=d.conceitos[i];c.ult=Date.now();c.erro=Math.min(1,Math.max(0,c.erro+(r==='Errado'?.2:r==='Parcial'?.05:-.15)));sm2(c,r==='Certo'?4:r==='Parcial'?3:1)},
-virar(){tentativa=$('#tent').value;virado=true},
-avaliar(v){const n=d.cards.findIndex(x=>!x.vence||x.vence<=Date.now()),[k]=d.cards.splice(n,1);sm2(k,{Errei:1,'Difícil':3,Bom:4,'Fácil':5}[v]);d.cards.push(k);virado=false},
-solucao(){solQ=true},reavaliar(v){const q=devidasQ()[0];if(q)sm2(q,Number(v));solQ=false},
 dominio(i){const c=d.conceitos[i];c.d=c.d===0?.5:c.d===.5?1:0},
-card(){const f=$('#f').value.trim(),v=$('#v').value.trim();if(!f||!v){$('#aviso').textContent='Preencha frente e verso.';return true}d.cards.push({f,v,m:$('#fm').value});salvar();$('#f').value=$('#v').value='';$('#aviso').textContent='Flashcard criado.';return true},
 conceito(){const n=$('#nome').value.trim();if(!n||!$('#mat').value)return true;d.conceitos.push({n,m:$('#mat').value,d:0,dias:30,erro:.5,prova:999})},
 questao(r){const t=$('#q').value.trim();if(!t||!d.conceitos.length)return true;const c=d.conceitos[$('#sel').value];const q={id:Date.now(),t,r,c:c.n,cat:$('#cat').value};sm2(q,r==='Certo'?4:r==='Parcial'?3:1);d.questoes.push(q);rascunho='';if(r!=='Certo'){c.dias=Math.max(c.dias,1);c.erro=Math.min(1,c.erro+.2)}},
 iniciar(v){if(fim){$('#st').textContent='Já há um timer rodando. Encerre antes de começar outro.';return true}prepararSom();aviso=0;d.pausaAte=0;$('#st').textContent='';alvo=Number($('#sel').value);tagsAtual=$('#tags').value;dur=v*60000;fim=Date.now();pausa=0;d.timer={fim,dur,alvo,tags:tagsAtual};salvar();relogio();return true},
@@ -310,7 +300,6 @@ apagar(i){if(remover!=='h'+i){remover='h'+i;return}d.hist.splice(i,1);remover=''
 });
 Object.assign(acoes,{
 semestre(){if(fim)return true;const fora=d.materias.filter(m=>m.nome.includes('(exemplo)')).map(m=>m.id);d.materias=d.materias.filter(m=>!fora.includes(m.id));d.conceitos=d.conceitos.filter(c=>!fora.includes(c.m));d.cards=d.cards.filter(k=>k.f!==exemplo.cards[0].f);completar();d.sessoes=d.sessoes.filter(s=>!s.ex);fora.forEach(id=>delete d.minutos[id]);d.eventos=d.eventos.filter(e=>!fora.includes(e.m));d.xp=0;d.tela='Matérias'},
-errocard(i){const q=d.questoes[i];if(!q.card){d.cards.push({qid:q.id,m:d.conceitos.find(c=>c.n===q.c)?.m||'',f:q.t,v:q.ia||'Refaça sem consulta. Tipo de erro: '+q.cat});q.card=true}},
 
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const feito=acoes[b.dataset.a](b.dataset.v);if(feito)return;salvar();desenhar();if(d.tela==='Estudar'&&fim)$('#sel').value=alvo});
@@ -327,21 +316,7 @@ acoes.escolher=()=>{if(fim){$('#bkmsg').textContent='Encerre o timer antes de ca
 acoes.confirmarBackup=()=>{if(fim){$('#bkmsg').textContent='Encerre o timer antes de carregar um backup.';return true}const{tela,sync}=d;d={...semTimer(pendente),tela,sync};pendente=null;aviso=0;completar();salvar();desenhar();$('#bkmsg').textContent='Backup carregado.';return true};
 acoes.cancelarBackup=()=>{pendente=null};
 document.addEventListener('change',async e=>{if(e.target.id!=='arq'||!e.target.files[0])return;try{const x=JSON.parse(await e.target.files[0].text());if(![x.materias,x.conceitos,x.cards,x.questoes].every(Array.isArray)||!x.minutos)throw 0;pendente=x;desenhar()}catch(err){e.target.value='';$('#bkmsg').textContent='Esse arquivo não é um backup válido deste app.'}});
-let filtro='*',editando=-1;
-const matDe=k=>d.materias.some(m=>m.id===k.m)?k.m:'';
 function opMaterias(sel){return '<option value="">Sem matéria</option>'+d.materias.map(m=>`<option value="${esc(m.id)}" ${m.id===sel?'selected':''}>${esc(m.id)}: ${esc(m.nome)}</option>`).join('')}
-function flashcards(){const lista=d.cards.map((k,i)=>({k,i})).filter(x=>filtro==='*'||matDe(x.k)===filtro),conta=id=>d.cards.filter(k=>matDe(k)===id).length;
-return `<details class="c"><summary><b>+ Novo flashcard</b></summary><select id="nfm">${opMaterias(filtro)}</select><textarea id="nff" placeholder="Frente (use $...$ para LaTeX)"></textarea><textarea id="nfv" placeholder="Verso"></textarea><button class="on" data-a="novoCard">Criar</button> <small id="nfa"></small></details>
-<select id="filtro"><option value="*">Todas as matérias (${d.cards.length})</option>${[...d.materias.map(m=>m.id),''].map(id=>`<option value="${esc(id)}" ${filtro===id?'selected':''}>${esc(id||'Sem matéria')} (${conta(id)})</option>`).join('')}</select>
-${lista.map(({k,i})=>editando===i?`<div class="c"><small>Matéria</small><select id="em">${opMaterias(matDe(k))}</select><small>Frente</small><textarea id="ef" rows="3">${esc(k.f)}</textarea><small>Verso</small><textarea id="ev" rows="4">${esc(k.v)}</textarea><div class="r"><button class="on" data-a="salvarCard">Salvar</button><button data-a="cancelarCard">Cancelar</button></div><small id="ea"></small></div>`:`<div class="c"><small>${esc(matDe(k)||'Sem matéria')}${k.vence>Date.now()?', revisar em '+new Date(k.vence).toLocaleDateString('pt-BR'):', para revisar agora'}</small><div style="margin:8px 0">${fmtResp(k.f)}</div><details><summary><small>Ver verso</small></summary><div>${fmtResp(k.v)}</div></details><div class="r" style="margin-top:10px"><button data-a="editarCard" data-v="${i}">Editar</button><button data-a="apagarCard" data-v="${i}">${remover==='k'+i?'Confirmar exclusão':'Apagar'}</button></div></div>`).join('')||'<p>Nenhum flashcard aqui.</p>'}`}
-Object.assign(acoes,{
-novoCard(){const f=$('#nff').value.trim(),v=$('#nfv').value.trim();if(!f||!v){$('#nfa').textContent='Preencha frente e verso.';return true}const m=$('#nfm').value;d.cards.push({f,v,m});if(filtro!=='*')filtro=m;editando=-1},
-editarCard(i){editando=+i;remover=''},
-cancelarCard(){editando=-1},
-salvarCard(){const f=$('#ef').value.trim(),v=$('#ev').value.trim();if(!f||!v){$('#ea').textContent='Preencha frente e verso.';return true}Object.assign(d.cards[editando],{f,v,m:$('#em').value});editando=-1},
-apagarCard(i){if(remover!=='k'+i){remover='k'+i;return}const[k]=d.cards.splice(+i,1),q=d.questoes.find(q=>q.card&&(q.id===k.qid||q.t===k.f));if(q)q.card=false;remover='';editando=-1;virado=false}
-});
-document.addEventListener('change',e=>{if(e.target.id!=='filtro')return;filtro=e.target.value;editando=-1;remover='';desenhar()});
 document.addEventListener('change',e=>{if(e.target.id==='sel'&&d.tela==='Estudar')$('#tags').placeholder=e.target.value==='-1'?'O que vai estudar? (ex.: inglês)':'Tags ou área (ex.: controle, lista 3)'});
 let evEdit=null;
 const dataBR=k=>k.split('-').reverse().join('/');
