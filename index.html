@@ -4,7 +4,6 @@
 <title>Revisa</title>
 <meta name="claude:search" content="Revisa: organizador de estudos com cronômetro Pomodoro, caderno de questões, calendário e cálculo de CR e CRP.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M46 32a14 14 0 1 1-5-10.7' fill='none' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M43 12v12H31' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -33,40 +32,31 @@ small{color:var(--s)}
 .disc+.disc{border-top:1px solid var(--l);margin-top:12px;padding-top:12px}.disc>button{width:100%;text-align:left}.det{margin-top:12px}
 </style>
 <style>
-:root{--f:#f4f5fb;--p:#ffffff;--t:#1b1e3a;--s:#636889;--l:#e3e5f2;--a:#4f46e5;--a2:#7c5cf0;--at:#ffffff;--u:#d97706;--e:#dc4c64;--ok:#0f8f6b;--so:0 1px 2px rgba(30,32,80,.06),0 8px 24px -12px rgba(30,32,80,.18)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--f:#10111f;--p:#1a1c31;--t:#ecedfa;--s:#a2a6c6;--l:#2e3150;--a:#8b85ff;--a2:#b197fc;--at:#111033;--u:#fbbf4a;--e:#ff7d92;--ok:#4fd1a5;--so:0 8px 24px -12px rgba(0,0,0,.6)}}
-:root[data-theme=dark]{color-scheme:dark;--f:#10111f;--p:#1a1c31;--t:#ecedfa;--s:#a2a6c6;--l:#2e3150;--a:#8b85ff;--a2:#b197fc;--at:#111033;--u:#fbbf4a;--e:#ff7d92;--ok:#4fd1a5;--so:0 8px 24px -12px rgba(0,0,0,.6)}
-body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:radial-gradient(900px 420px at 80% -10%,color-mix(in srgb,var(--a) 11%,transparent),transparent) fixed,var(--f)}
-h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-bottom:20px}h2{font-weight:700;letter-spacing:-.01em}
-.c{border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--so)}
-button,input,select,textarea{border-radius:11px}
-button{font-weight:600;transition:transform .08s,border-color .15s,background-color .15s}
-button:hover{border-color:var(--a)}button:active{transform:scale(.97)}
-:focus-visible{outline:3px solid color-mix(in srgb,var(--a) 45%,transparent);outline-offset:2px}
-.on{background:linear-gradient(135deg,var(--a),var(--a2));border-color:transparent}
-.bar{height:10px;border-radius:99px}.bar i{border-radius:99px}
-summary{cursor:pointer;font-weight:600}
-main>.c:has([data-a=ir]){background:linear-gradient(135deg,var(--a),var(--a2));border:0;color:var(--at)}
-main>.c:has([data-a=ir]) small{color:inherit;opacity:.85}
-main>.c [data-a=ir]{background:var(--at);color:var(--a);border:0}
-[data-v=Certo],[data-v$=",Certo"],[data-v=Bom]{color:var(--ok)}
-[data-v=Parcial],[data-v$=",Parcial"],[data-v="Difícil"]{color:var(--u)}
-[data-v=Errado],[data-v$=",Errado"],[data-v=Errei]{color:var(--e)}
-[data-v="Fácil"]{color:var(--a)}
-nav{box-shadow:var(--so)}
-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;font-size:10.5px;color:var(--s)}
-nav button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-nav button.on{background:color-mix(in srgb,var(--a) 14%,transparent);color:var(--a)}
-@media(min-width:760px){nav{gap:4px}nav button{flex-direction:row;gap:12px;font-size:14px;padding:11px 14px}}
-#rel{width:230px;height:230px;margin:6px auto 18px;border-radius:50%;display:grid;place-items:center;font-size:52px;font-weight:800;letter-spacing:-.02em;background:radial-gradient(closest-side,var(--p) 87%,transparent 88% 99%,transparent),conic-gradient(var(--a) var(--pct,0%),var(--l) 0)}
-.c:has(#rel) .r{justify-content:center}.c:has(#rel) label.r{margin-top:12px;font-size:14px;color:var(--s)}
-.dia{border-radius:12px;font-weight:600}
-#pilula{border-radius:99px;padding:10px 12px 10px 20px}#pilula button{border-radius:99px}
-.c:has(#rel) label.r{flex-wrap:nowrap;justify-content:center;text-align:left}label.r input{flex:none}
-@media(max-width:759px){#pilula{left:12px;flex-wrap:nowrap;padding:8px 8px 8px 16px;gap:8px}#pc{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pbt{display:flex;gap:6px;margin-left:auto}#pilula button{padding:7px 11px;font-size:13px}}
-@media(max-width:759px){nav{padding-left:2px;padding-right:2px}nav button{font-size:9.5px;padding:8px 1px}}
-.pt{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--a)}.pt.Prova{background:var(--e)}.pt.Entrega{background:var(--u)}.pt.ok{opacity:.35}.pts{display:flex;justify-content:center;gap:3px;min-height:8px}.pts .pt{margin:0}.dia.on .pt{outline:1.5px solid var(--at)}
-@media(prefers-reduced-motion:reduce){button{transition:none}}
+:root{--f:#fafafa;--p:#fff;--t:#18181b;--s:#71717a;--l:#e9e9ec;--a:#4f46e5;--at:#fff;--u:#d97706;--e:#dc4c64;--ok:#0f8f6b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--f:#111113;--p:#19191c;--t:#ededef;--s:#9a9aa3;--l:#2a2a2f;--a:#8b85ff;--at:#111033;--u:#fbbf4a;--e:#ff7d92;--ok:#4fd1a5}}
+:root[data-theme=dark]{color-scheme:dark;--f:#111113;--p:#19191c;--t:#ededef;--s:#9a9aa3;--l:#2a2a2f;--a:#8b85ff;--at:#111033;--u:#fbbf4a;--e:#ff7d92;--ok:#4fd1a5}
+body{font:14px/1.5 system-ui,sans-serif;background:var(--f)}
+h1{font-size:22px;font-weight:600;margin-bottom:18px}h2{font-size:14px;font-weight:600;color:var(--s);margin:24px 0 8px}
+b{font-weight:600}
+.c{border-radius:10px;padding:14px;margin-bottom:10px}
+button,input,select,textarea{border-radius:8px}
+button{padding:7px 12px;background:transparent}button:hover{border-color:var(--a)}
+.on{background:var(--a);color:var(--at);border-color:var(--a)}
+.bar{height:4px;border-radius:99px}
+summary{cursor:pointer}details.c>summary b{font-weight:500;color:var(--s)}
+[data-v=Certo],[data-v$=",Certo"]{color:var(--ok)}[data-v=Parcial],[data-v$=",Parcial"]{color:var(--u)}[data-v=Errado],[data-v$=",Errado"]{color:var(--e)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:10px;align-items:start}.grade .c{margin:0}.grade .aberta{grid-column:1/-1}
+.nome{display:block;margin:2px 0 8px;overflow-wrap:anywhere}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;font-size:10px;color:var(--s)}
+nav button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav button.on{background:transparent;color:var(--a)}
+@media(min-width:760px){nav button{flex-direction:row;gap:10px;font-size:13.5px;padding:9px 12px}nav button.on{background:color-mix(in srgb,var(--a) 9%,transparent)}}
+#rel{width:220px;height:220px;margin:6px auto 18px;border-radius:50%;display:grid;place-items:center;font-size:46px;font-weight:500;background:radial-gradient(closest-side,var(--p) 94%,transparent 95% 99%,transparent),conic-gradient(var(--a) var(--pct,0%),var(--l) 0)}
+.c:has(#rel) .r{justify-content:center}.c:has(#rel) label.r{margin-top:12px;font-size:13px;color:var(--s);flex-wrap:nowrap}label.r input{flex:none}
+.dia{border-radius:8px}
+#pilula{border-radius:99px;padding:8px 10px 8px 18px}#pilula button{border-radius:99px}
+@media(max-width:759px){#pilula{left:12px;flex-wrap:nowrap;gap:8px}#pc{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pbt{display:flex;gap:6px;margin-left:auto}}
+.pt{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--a)}.pt.Prova{background:var(--e)}.pt.Entrega{background:var(--u)}.pt.ok{opacity:.35}.pts{display:flex;justify-content:center;gap:3px;min-height:8px}.pts .pt{margin:0}.dia.on .pt{outline:1.5px solid var(--at)}
 </style></head><body><nav></nav><main></main>
 <script>
 const firebaseConfig = {
@@ -186,8 +176,8 @@ const telas={
 Início(){return inicio()},
 Estudar(){return `<select id="sel">${opcoes()}<option value="-1">Estudo livre (sem matéria)</option></select><input id="tags" placeholder="${d.conceitos.length?'Tags ou área (ex.: controle, lista 3)':'O que vai estudar? (ex.: inglês)'}"><div class="c"><div id="rel">00:00</div><div class="r"><button class="on" data-a="iniciar" data-v="25">Pomodoro 25/5</button><button data-a="iniciar" data-v="0">Cronômetro livre</button><button data-a="parar">Encerrar sessão</button></div><small id="st"></small><label class="r"><input type="checkbox" id="auto" style="width:auto;margin:0" ${d.auto?'checked':''}> Começar o próximo Pomodoro sozinho depois da pausa</label></div>`},
 Matérias(){const com=d.materias.filter(m=>m.nota!=null),cr=com.reduce((s,m)=>s+m.nota*m.cr,0)/(10*com.reduce((s,m)=>s+m.cr,0)||1);
-return `<details class="c"><summary><b>+ Adicionar matéria</b></summary><input id="mc" placeholder="Código (ex.: EA721)"><input id="mn" placeholder="Nome da matéria"><input id="mcr" type="number" min="1" placeholder="Créditos"><button class="on" data-a="materia">Adicionar</button> <small id="av"></small></details><p><small>Notas e CR ficam na aba Notas.</small></p>${d.materias.length?`<div class="c"><small>Semestre atual</small><input id="sa" value="${esc(d.semAtual||semestreDe(new Date()))}"><button data-a="paraHist">Enviar matérias para o histórico</button> <small id="avh"></small></div>`:''}${d.materias.map(m=>`<div class="c"><b>${esc(m.id)}</b> ${esc(m.nome)}<br><small>${m.cr} créditos, ${d.minutos[m.id]||0} min estudados</small><div class="r">${d.conceitos.map((c,i)=>c.m===m.id?`<button data-a="dominio" data-v="${i}">${esc(c.n)}: ${niveis[c.d]}</button>`:'').join('')}</div><div class="r"><small>${proximaProva(m.id)?'Próxima prova: '+dataBR(proximaProva(m.id).data):'Sem prova marcada (marque em Calendário)'}</small><button data-a="editarMat" data-v="${esc(m.id)}">${editMat===m.id?'Fechar edição':'Editar'}</button><button data-a="remover" data-v="${esc(m.id)}">${remover===m.id?'Confirmar remoção':'Remover'}</button></div>${editMat===m.id?formMat(m):''}</div>`).join('')}
-<h2>Novo conceito</h2><select id="mat">${d.materias.map(m=>`<option>${esc(m.id)}</option>`).join('')}</select><input id="nome" placeholder="Nome do conceito"><button data-a="conceito">Adicionar</button>`},
+return `<details class="c"><summary><b>+ Adicionar matéria</b></summary><input id="mc" placeholder="Código (ex.: EA721)"><input id="mn" placeholder="Nome da matéria"><input id="mcr" type="number" min="1" placeholder="Créditos"><button class="on" data-a="materia">Adicionar</button> <small id="av"></small></details>${d.materias.length?`<div class="c"><small>Semestre atual</small><input id="sa" value="${esc(d.semAtual||semestreDe(new Date()))}"><button data-a="paraHist">Enviar matérias para o histórico</button> <small id="avh"></small></div>`:''}<div class="grade">${d.materias.map(m=>{const ab=editMat===m.id,p=proximaProva(m.id);return `<div class="c${ab?' aberta':''}"><b>${esc(m.id)}</b><span class="nome">${esc(m.nome)}</span><small>${horas(d.minutos[m.id]||0)} estudadas${p?'<br>Prova '+dataBR(p.data).slice(0,5):''}</small><div style="margin-top:8px"><button data-a="editarMat" data-v="${esc(m.id)}">${ab?'Fechar':'Abrir'}</button></div>${ab?`<p><small>${m.cr} créditos. Toque no conceito para mudar o nível.</small></p><div class="r">${d.conceitos.map((c,i)=>c.m===m.id?`<button data-a="dominio" data-v="${i}">${esc(c.n)}: ${niveis[c.d]}</button>`:'').join('')}</div>${formMat(m)}<p><button data-a="remover" data-v="${esc(m.id)}">${remover===m.id?'Confirmar remoção':'Remover matéria'}</button></p>`:''}</div>`}).join('')}</div>
+<details class="c"><summary><b>+ Novo conceito</b></summary><select id="mat">${d.materias.map(m=>`<option>${esc(m.id)}</option>`).join('')}</select><input id="nome" placeholder="Nome do conceito"><button data-a="conceito">Adicionar</button></details>`},
 Questões(){return `<select id="sel">${opcoes()}</select><textarea id="q" rows="4" placeholder="Enunciado da questão">${esc(rascunho)}</textarea>
 <select id="cat"><option>Conceitual</option><option>Cálculo/Sintaxe</option><option>Interpretação</option><option>Distração</option></select>
 <div class="r">${['Certo','Parcial','Errado'].map(r=>`<button data-a="questao" data-v="${r}">Salvar como ${r.toLowerCase()}</button>`).join('')}</div>
