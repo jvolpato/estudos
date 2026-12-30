@@ -168,7 +168,7 @@ async function conectar(){
   });
 }
 function inicio(){completar();const hojeK=chaveDia(new Date()),ini=segunda(hojeK),sem=soma(d.sessoes.filter(s=>s.dia>=ini&&s.dia<=mais(ini,6))),top=[...d.conceitos].sort((a,b)=>total(b)-total(a))[0],ex=d.materias.some(m=>m.nome.includes('(exemplo)'));
-const passo=!d.materias.length?['Matérias','Cadastre as matérias do semestre']:top?['Estudar',`Estude ${esc(top.n)} (${esc(top.m)})`]:['Matérias','Cadastre um conceito'];
+const passo=['Estudar','Estudo livre'];
 return `<p><small>${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</small></p>
 <div class="c hero"><small>Próximo passo</small><h2 style="margin:4px 0 12px">${passo[1]}</h2><button class="on" data-a="ir" data-v="${passo[0]}">Começar</button></div>
 <div class="c"><b>Semana: ${horas(sem)} de ${d.meta} h</b><div class="bar"><i style="width:${Math.min(100,sem/d.meta/.6)}%;background:var(--a)"></i></div><details><summary><small>Mudar meta</small></summary><input id="meta" type="number" min="1" value="${d.meta}" aria-label="Meta semanal em horas"><button data-a="meta">Salvar meta</button></details></div>
